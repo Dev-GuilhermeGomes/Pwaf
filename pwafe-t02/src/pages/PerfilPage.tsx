@@ -1,12 +1,52 @@
 import { useNavigate } from 'react-router-dom'
-import type { Perfil } from '../types'
+import { useState } from 'react'
+import CartaoProjecto from '../components/CartaoProjecto'
+import type { FormEvent } from 'react'
+import type { Perfil, Projecto } from '../types'
+import { projectos as iniciais } from '../Data/dados'
 
 type PerfilPageProps = {
 	perfil: Perfil
 }
 
+type Filtro = 'todos' | 'concluidos' | 'emCurso'
+
 function PerfilPage({ perfil }: PerfilPageProps) {
 	const navigate = useNavigate()
+	const [lista, setLista] = useState<Projecto[]>(iniciais)
+	const [filtro, setFiltro] = useState<Filtro>('todos')
+	const [pesquisa, setPesquisa] = useState('')
+	const [nome, setNome] = useState('')
+	const [descricao, setDescricao] = useState('')
+
+	function alternar(id: number) {
+		setLista(lista.map((projecto) => (
+			projecto.id === id ? { ...projecto, concluido: !projecto.concluido } : projecto
+		)))
+	}
+
+	function remover(id: number) {
+		setLista(lista.filter((projecto) => projecto.id !== id))
+	}
+
+	function adicionar(evento: FormEvent) {
+		evento.preventDefault()
+		if (nome.trim() === '') return
+
+		setLista([
+			...lista,
+			{ id: Date.now(), titulo: nome.trim(), descricao, tecnologias: ['React'], concluido: false },
+		])
+		setNome('')
+		setDescricao('')
+	}
+
+	const visiveis = lista
+		.filter((projecto) => (
+			filtro === 'concluidos' ? projecto.concluido : filtro === 'emCurso' ? !projecto.concluido : true
+		))
+		.filter((projecto) => projecto.titulo.toLowerCase().includes(pesquisa.toLowerCase()))
+	const concluidos = lista.filter((projecto) => projecto.concluido).length
 
 	return (
 		<main className="min-h-screen bg-slate-100 p-6">
@@ -31,6 +71,60 @@ function PerfilPage({ perfil }: PerfilPageProps) {
 								{interesse}
 							</span>
 						))}
+					</div>
+				</section>
+
+				<section className="mt-8">
+					<h2 className="text-xl font-bold text-slate-700">
+						Projetos ({visiveis.length} visíveis de {lista.length}, {concluidos} concluídos)
+					</h2>
+					<form onSubmit={adicionar} className="mt-4 flex flex-col gap-3">
+						<input
+							type="text"
+							value={nome}
+							onChange={(evento) => setNome(evento.target.value)}
+							placeholder="Nome do projeto"
+							className="rounded-lg border border-slate-300 px-3 py-2"
+						/>
+						<textarea
+							value={descricao}
+							onChange={(evento) => setDescricao(evento.target.value)}
+							placeholder="Descrição"
+							className="rounded-lg border border-slate-300 px-3 py-2"
+						/>
+						<button type="submit" className="rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white hover:bg-emerald-800">
+							Adicionar projeto
+						</button>
+					</form>
+					<input
+						type="search"
+						value={pesquisa}
+						onChange={(evento) => setPesquisa(evento.target.value)}
+						placeholder="Pesquisar por nome"
+						className="mt-4 w-full rounded-lg border border-slate-300 px-3 py-2"
+					/>
+					<div className="mt-4 flex flex-wrap gap-2">
+						{[
+							{ valor: 'todos' as const, texto: 'Todos' },
+							{ valor: 'concluidos' as const, texto: 'Concluídos' },
+							{ valor: 'emCurso' as const, texto: 'Em curso' },
+						].map((botao) => (
+							<button
+								key={botao.valor}
+								type="button"
+								onClick={() => setFiltro(botao.valor)}
+								className={filtro === botao.valor
+									? 'rounded-lg bg-slate-700 px-4 py-2 text-sm font-semibold text-white'
+									: 'rounded-lg bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-300'}
+							>
+								{botao.texto}
+							</button>
+						))}
+					</div>
+					<div className="mt-4 grid gap-4">
+						{visiveis.length > 0 ? visiveis.map((projecto) => (
+							<CartaoProjecto key={projecto.id} projecto={projecto} alternar={alternar} remover={remover} />
+						)) : <p className="text-slate-600">Não existem projetos para mostrar.</p>}
 					</div>
 				</section>
 

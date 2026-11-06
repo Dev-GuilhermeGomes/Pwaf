@@ -5,6 +5,7 @@ import { Route, Routes } from 'react-router-dom'
 import type { Perfil } from './types'
 import ProjectoPage from './pages/Projetospage'
 import { projectos } from './Data/dados'
+import { useState } from 'react'
 
 const perfil: Perfil = {
   nome: 'Guilherme Gomes',
@@ -16,6 +17,8 @@ const perfil: Perfil = {
 }
 
 function App() {
+  const [contador, setContador] = useState(0)
+
   return (
     <Routes>
       <Route path="/" element={
@@ -23,6 +26,16 @@ function App() {
           <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
             <section className="flex flex-col gap-3">
               <h1 className="text-xl font-bold text-slate-900">Perfil</h1>
+              <div className="flex items-center gap-3">
+                <span className="text-sm text-slate-700">Contador: {contador}</span>
+                <button
+                  type="button"
+                  onClick={() => setContador(contador + 1)}
+                  className="rounded-lg bg-slate-700 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+                >
+                  Incrementar
+                </button>
+              </div>
               <div className="flex flex-row">
                 <CartaoPerfil perfil={perfil} />
               </div>
