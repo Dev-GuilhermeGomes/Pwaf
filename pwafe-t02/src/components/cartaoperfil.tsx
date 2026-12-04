@@ -2,6 +2,7 @@ import Avatar from './avatar'
 import Etiqueta from './Etiqueta'
 import type { Perfil } from '../types'
 import { useNavigate } from 'react-router-dom'
+import { useState } from 'react'
 
 type CartaoPerfilProps = {
 	perfil: Perfil
@@ -9,9 +10,10 @@ type CartaoPerfilProps = {
 
 export default function CartaoPerfil({ perfil }: CartaoPerfilProps) {
 	const navigate = useNavigate()
+	const [procura, setProcura] = useState(perfil.procuraEstagio)
 
 	return (
-		<article className="flex w-full max-w-107 items-center gap-4.5 rounded-[10px] border border-slate-200 bg-white px-[18px] py-[14px] shadow-[0_3px_8px_rgb(31_50_81_/_12%)] max-[520px]:flex-col max-[520px]:items-start">
+		<article className="flex w-full max-w-107 items-center gap-4.5 rounded-[10px] border border-slate-200 bg-white px-4.5 py-3.5 shadow-[0_3px_8px_rgb(31_50_81_/12%)] max-[520px]:flex-col max-[520px]:items-start">
 			<Avatar nome={perfil.nome} />
 			<div className="min-w-0 flex-1 max-[520px]:w-full">
 				<div className="flex min-w-0 items-center gap-3.5">
@@ -30,11 +32,18 @@ export default function CartaoPerfil({ perfil }: CartaoPerfilProps) {
 					/>
 				))}
 				</div>
-				{perfil.procuraEstagio && (
+				{procura && (
 					<p className="mt-6 rounded-xl bg-green-50 px-4 py-2 text-center text-green-700">
 						À procura de estágio
 					</p>
 				)}
+				<button
+					type="button"
+					onClick={() => setProcura(!procura)}
+					className="mt-4 rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800"
+				>
+					{procura ? 'Deixar de procurar estágio' : 'Procurar estágio'}
+				</button>
 				<button
 					type="button"
 					onClick={() => navigate('/perfil')}

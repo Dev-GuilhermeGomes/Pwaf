@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom'
 
 type CartaoProjectoProps = {
   projecto: Projecto
+  alternar?: (id: number) => void
+  remover?: (id: number) => void
 }
 
-export default function CartaoProjecto({ projecto }: CartaoProjectoProps) {
+export default function CartaoProjecto({ projecto, alternar, remover }: CartaoProjectoProps) {
   return (
     <article className="flex w-full max-w-md flex-col gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
         <h2 className="text-lg font-bold">{projecto.titulo}</h2>
@@ -22,6 +24,22 @@ export default function CartaoProjecto({ projecto }: CartaoProjectoProps) {
                 Concluído
             </p>
         )}
+        {alternar && remover && <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => alternar(projecto.id)}
+            className="flex-1 rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800"
+          >
+            {projecto.concluido ? 'Reabrir' : 'Concluir'}
+          </button>
+          <button
+            type="button"
+            onClick={() => remover(projecto.id)}
+            className="flex-1 rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800"
+          >
+            Remover
+          </button>
+        </div>}
         <Link
           to={`/projeto/${projecto.id}`}
           className="mt-auto rounded-lg bg-slate-700 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-slate-800"
